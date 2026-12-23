@@ -87,14 +87,14 @@ function stage(el,o){var r;try{r=new T.WebGLRenderer({antialias:true,alpha:true}
  var k=new T.DirectionalLight(0xfff3df,2.6);k.position.set(-4,6.5,8);k.castShadow=true;k.shadow.mapSize.set(2048,2048);k.shadow.radius=6;k.shadow.bias=-.0005;k.shadow.normalBias=.02;var q=k.shadow.camera;q.left=q.bottom=-6;q.right=q.top=6;q.far=30;s.add(k);
  function size(){var w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;r.setSize(w,h,false);c.aspect=w/h;o.fit(c,w,h);c.updateProjectionMatrix()}new ResizeObserver(size).observe(el);size();
  var on=false;new IntersectionObserver(function(e){on=e[0].isIntersecting},{threshold:.02}).observe(el);var t=0,l=performance.now();
- (function f(){requestAnimationFrame(f);var n=performance.now(),d=Math.min(.05,(n-l)/1000);l=n;if(!on||document.hidden)return;t+=d;o.tick(t,d);r.render(s,c)})();
+ (function f(){requestAnimationFrame(f);var n=performance.now(),d=Math.min(.095,(n-l)/1000);l=n;if(!on||document.hidden)return;t+=d;o.tick(t,d);r.render(s,c)})();
  return{s:s,c:c,r:r,size:size}}
 function eo(u){return 1-Math.pow(1-u,4)}function back(u){var c=1.5;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)}function cl(u){return Math.min(1,Math.max(0,u))}
 
 /* ---------- главная сцена ---------- */
 window.RombikHero=function(el,lab,items){
  var K={mug:mug,cup:cup,truck:truck,lamp:lamp,bunny:bunny,snake:snake,sponge:sponge,bricks:bricks,pot:pot};
- var B=box(2.5,1.7),G=new T.Group(),R=new T.Group(),mx=0,my=0,rx=0,ry=0,hov=null,W=[],start=RM?-9:.55,shut=0,now=0,port=false,st;
+ var B=box(2.5,1.7),G=new T.Group(),R=new T.Group(),mx=0,my=0,rx=0,ry=0,hov=null,W=[],start=RM?-9:-.9,shut=0,now=0,port=false,st;
  items.forEach(function(it,i){var g=new T.Group(),m=K[it.k]();g.add(m);m.rotation.set(it.r[0],it.r[1],it.r[2]);G.add(g);g.userData.it=it;W.push({g:g,m:m,it:it,i:i,s:1,p:i*1.7})});R.add(B,G);
  st=stage(el,{fov:28,fit:function(c,w,h){port=w/h<.95;c.position.z=Math.max(port?11:10.5,(port?5.1:11.2)/2/Math.tan(14*PI/180)/c.aspect);R.position.y=port?-.35:-.42},tick:function(t){now=t;
   if(shut&&t-shut>.85){start=t;shut=0}
