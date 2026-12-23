@@ -1,0 +1,37 @@
+(function(){var d=document,H=d.documentElement,R=matchMedia('(prefers-reduced-motion:reduce)').matches;window.$$=function(s,c){return[].slice.call((c||d).querySelectorAll(s))};window.RM=R;
+window.tg=function(u,t){window.open('https://t.me/'+u+'?text='+encodeURIComponent(t),'_blank','noopener')};
+var mb=d.querySelector('.mb');function mn(o){H.classList.toggle('menu',o);mb.setAttribute('aria-expanded',o);mb.setAttribute('aria-label',o?'Закрыть меню':'Открыть меню')}if(mb){mb.onclick=function(){mn(!H.classList.contains('menu'))};d.addEventListener('keydown',function(e){if(e.key==='Escape')mn(false)});$$('header nav a').forEach(function(a){a.addEventListener('click',function(){mn(false)})})}
+var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{rootMargin:'0px 0px -6% 0px'});window.reveal=function(){$$('[data-r]:not(.on)').forEach(function(x){io.observe(x)})};reveal();
+var vo=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting&&!R)x.target.play().catch(function(){});else x.target.pause()})});$$('video').forEach(function(v){vo.observe(v)});
+$$('[data-q]').forEach(function(b){b.addEventListener('click',function(){tg(b.dataset.u,b.dataset.q)})});
+$$('form[data-tg]').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();var t=[f.dataset.intro];$$('[name]',f).forEach(function(i){if((i.type==='radio'||i.type==='checkbox')&&!i.checked)return;if(i.value.trim())t.push(i.name+': '+i.value.trim())});tg(f.dataset.tg,t.join('\n'))})})})();
+(function(){var d=document,K='rombik-cart',L=300000,q=function(s){return d.querySelector(s)};
+function get(){try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}}
+function put(c){try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}draw()}
+var B={};(window.GOODS||[]).forEach(function(g){B[g.s]=g});
+var f=function(n){return n.toLocaleString('ru-RU').replace(/,/g,' ')+' сум'};
+function line(k){var a=k.split('|'),g=B[a[0]];if(!g)return null;var v=g.v&&g.v[+a[1]||0];return{g:g,p:v?v[1]:g.p,n:v?v[0]:''}}
+function tot(c){var s=0,n=0;for(var k in c){var l=line(k);if(l){s+=l.p*c[k];n+=c[k]}}return{s:s,n:n}}
+function draw(){var c=get(),t=tot(c),b=q('.bag');b.lastElementChild.textContent=t.n;b.setAttribute('aria-label','Корзина, товаров: '+t.n);$$('.add').forEach(function(a){var on=Object.keys(c).some(function(k){return k.split('|')[0]===a.dataset.s});a.classList.toggle('in',on)});if(window.cartView)cartView(c,t)}
+function add(k,n){var c=get();c[k]=Math.max(0,(c[k]||0)+n);if(!c[k])delete c[k];put(c);if(n>0){var b=q('.bag');b.classList.add('bump');setTimeout(function(){b.classList.remove('bump')},260)}}
+function card(g){var a=d.createElement('article');a.className='it';a.innerHTML='<a href="'+g.s+'.html"><div class="im'+(g.t?' sm':'')+'"><img src="img/'+g.i+'.jpg" alt="" loading="lazy"></div>'+(g.o?'<span class="off">−'+Math.round(100-g.p/g.o*100)+' %</span>':'')+'<h3></h3><p>'+(g.f?'от ':'')+f(g.p)+(g.o?' <s>'+f(g.o)+'</s>':'')+'</p></a><button class="add" type="button" data-s="'+g.s+'"><i></i><b>+</b></button>';a.querySelector('h3').textContent=g.n;a.querySelector('.add').setAttribute('aria-label','В корзину: '+g.n);return a}
+d.addEventListener('click',function(e){var a=e.target.closest('.add');if(!a)return;var g=B[a.dataset.s];if(g.v&&g.v.length>1){location.href=g.s+'.html#var';return}add(g.s+'|0',1)});
+/* каталог: поиск и порядок */
+var gr=q('#grid');if(gr){var C=$$('.it',gr),si=q('#find'),so=q('#sort'),no=q('.none');var u=new URLSearchParams(location.search).get('q');if(u)si.value=u;
+ var flt=function(){var w=si.value.toLowerCase().replace(/ё/g,'е').split(/\s+/).filter(Boolean),n=0;C.forEach(function(c){var h=c.dataset.k,ok=w.every(function(x){return h.indexOf(x.length>4?x.slice(0,-1):x)>=0});c.hidden=!ok;if(ok)n++});no.hidden=n>0};
+ var srt=function(){var m=so.value;C.slice().sort(function(a,b){return m==='u'?a.dataset.p-b.dataset.p:m==='d'?b.dataset.p-a.dataset.p:a.dataset.n-b.dataset.n}).forEach(function(c){gr.appendChild(c)})};si.oninput=flt;so.onchange=srt;flt()}
+/* сколько не жалко */
+var bi=q('#bud');if(bi){var st=[8000,18000,25000,36000,50000,60000,80000,100000,130000,160000,200000,250000,300000,400000,500000,800000],last='';var go=function(){var m=st[bi.value],r=GOODS.filter(function(g){return g.p<=m&&!g.t}).sort(function(a,b){return b.p-a.p}),z=[],cc={};r.forEach(function(g){if(z.length<5&&(cc[g.c]||0)<2){z.push(g);cc[g.c]=(cc[g.c]||0)+1}});q('#budo').textContent='до '+f(m);var key=z.map(function(g){return g.s}).join();if(key===last)return;last=key;var o=q('#budr');o.innerHTML='';z.forEach(function(g,i){var c=card(g);o.appendChild(c);if(!RM&&c.animate)c.animate([{opacity:0,transform:'translateY(30px) rotate(3deg)'},{opacity:1,transform:'none'}],{duration:420,delay:i*45,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})});draw()};bi.max=st.length-1;bi.oninput=go;go()}
+/* страница товара */
+var by=q('#put');if(by){var pick=function(){var r=q('.var input:checked');return r?+r.value:0};$$('.var input').forEach(function(r){r.onchange=function(){q('#price').textContent=r.dataset.p;var i=r.dataset.i,x=i&&$$('.gal figure')[+i];if(x)x.parentNode.scrollTo({left:x.offsetLeft-x.parentNode.offsetLeft,behavior:RM?'auto':'smooth'})}});by.onclick=function(){add(by.dataset.s+'|'+pick(),1);by.textContent='Положили. Ещё одну?'};q('#ask').onclick=function(){var l=line(by.dataset.s+'|'+pick());tg('rombik_uz_admin','Здравствуйте! '+l.g.n+(l.n?' ('+l.n+')':'')+', '+f(l.p)+'. Есть в наличии?')}}
+/* корзина */
+var ci=q('#lines');if(ci){var box3=q('.bx .cv'),fill=window.RombikCart?RombikCart(box3):null;if(fill)q('.bx').classList.add('ok');
+ window.cartView=function(c,t){ci.innerHTML='';for(var k in c)(function(k){var l=line(k);if(!l)return;var e=d.createElement('div');e.className='li';e.innerHTML='<img src="img/'+l.g.i+'.jpg" alt=""><div><a href="'+l.g.s+'.html">'+l.g.n+'</a><small>'+(l.n?l.n+', ':'')+f(l.p)+'</small></div><div class="qt"><button type="button" aria-label="Убрать одну">−</button><b>'+c[k]+'</b><button type="button" aria-label="Добавить одну">+</button></div>';var b=$$('button',e);b[0].onclick=function(){add(k,-1)};b[1].onclick=function(){add(k,1)};ci.appendChild(e)})(k);
+  q('#full').hidden=!t.n;q('#empty').hidden=!!t.n;q('#total').textContent=f(t.s);q('#bxt').textContent=!t.n?'Пока в коробке пусто':t.s>=L?'Коробка закрыта: доставка бесплатная':'До бесплатной доставки '+f(L-t.s);if(fill)fill(t.s/L)};
+ q('#ord').onsubmit=function(e){e.preventDefault();var c=get(),r=['Здравствуйте! Хочу заказать:'];for(var k in c){var l=line(k);if(l)r.push('- '+l.g.n+(l.n?' ('+l.n+')':'')+' × '+c[k]+', '+f(l.p*c[k]))}r.push('Итого '+f(tot(c).s));$$('[name]',this).forEach(function(i){if(i.value.trim())r.push(i.name+': '+i.value.trim())});tg('rombik_uz_admin',r.join('\n'))}}
+draw();addEventListener('storage',draw);addEventListener('pageshow',draw);
+/* главная */
+var h=q('.hero .cv');if(h&&window.RombikHero){if(RombikHero(h,q('.lab'),HERO))q('.fb').remove()}
+/* губки */
+var s=q('.spg');if(s){var S=SPONGES,bt=$$('.sw button'),set,pick2=function(i){bt.forEach(function(b,j){b.setAttribute('aria-pressed',i===j)});q('#spt').textContent=S[i][2];s.style.backgroundColor=S[i][3];if(set)set(i)};set=window.RombikSponge&&RombikSponge(q('.spg .cv'),S.map(function(x){return x[1]}),pick2);bt.forEach(function(b,i){b.onclick=function(){pick2(i)}});pick2(0)}
+})();
